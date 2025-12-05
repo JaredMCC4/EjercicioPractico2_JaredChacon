@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+<header th:replace="~{general/fragmentos :: header}"></header>
+
+<main class="container my-4 flex-grow-1">
+    <h2 class="mb-4">Panel de Reportes</h2>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h3>150</h3>
+                    <p class="text-muted">Estudiantes Activos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h3>25</h3>
+                    <p class="text-muted">Cursos Impartidos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h3>89%</h3>
+                    <p class="text-muted">Promedio Aprobación</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Actividad Reciente</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted text-center py-4">No hay actividad reciente.</p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+<th:block th:replace="~{general/fragmentos :: scripts}"></th:block>
+</body>
+</html>

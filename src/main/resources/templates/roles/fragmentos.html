@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<section th:fragment="listado" class="container my-4">
+    <h2 class="mb-4">Gestión de Roles</h2>
+    <a th:href="@{/roles/nuevo}" class="btn btn-success mb-3">+ Nuevo Rol</a>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="rol : ${roles}">
+            <td th:text="${rol.id}"></td>
+            <td><span class="badge bg-primary" th:text="${rol.nombre}"></span></td>
+            <td th:text="${rol.descripcion}"></td>
+            <td>
+                <a th:href="@{/roles/{id}/editar(id=${rol.id})}" class="btn btn-sm btn-warning">Editar</a>
+                <button type="button" class="btn btn-sm btn-danger"
+                        data-bs-toggle="modal" data-bs-target="#confirmModal"
+                        th:data-bs-id="${rol.id}"
+                        th:data-bs-descripcion="${rol.nombre}">Eliminar</button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+
+<section th:fragment="formulario" class="container my-4">
+    <div class="col-md-5 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 th:text="${rol.id == null} ? 'Crear Rol' : 'Editar Rol'"></h5>
+            </div>
+            <div class="card-body">
+                <form th:action="${rol.id == null} ? @{/roles} : @{/roles/{id}(id=${rol.id})}"
+                      th:object="${rol}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" th:field="*{nombre}" class="form-control" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea th:field="*{descripcion}" class="form-control" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a th:href="@{/roles}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:fragment="confirmarEliminar" class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                ¿Está seguro de eliminar el rol <strong id="modalDescripcion"></strong>?
+            </div>
+            <div class="modal-footer">
+                <form th:action="@{/roles/eliminar}" method="post">
+                    <input type="hidden" name="id" id="modalId"/>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</html>

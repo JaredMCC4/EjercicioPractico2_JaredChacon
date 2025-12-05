@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+<header th:replace="~{general/fragmentos :: header}"></header>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Consultas de Usuarios</h2>
+            <p class="text-muted mb-0">Ejecuta consultas derivadas/personalizadas sobre la tabla de usuarios.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/usuarios}" class="btn btn-outline-secondary">Volver al listado</a>
+            <a th:href="@{/usuarios/nuevo}" class="btn btn-success">+ Nuevo Usuario</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Usuarios por Rol</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/usuarios/consultas}" method="get" class="row g-2 align-items-end">
+                        <div class="col-12">
+                            <label class="form-label">Rol</label>
+                            <select name="rolId" class="form-select" required>
+                                <option value="">Seleccione un rol</option>
+                                <option th:each="rol : ${roles}" th:value="${rol.id}"
+                                        th:selected="${rol.id == filtroRolId}"
+                                        th:text="${rol.nombre}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Consultar</button>
+                            <a th:href="@{/usuarios/consultas}" class="btn btn-outline-secondary">Limpiar</a>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Activo</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(usuariosPorRol)}">
+                                <td colspan="4" class="text-muted text-center">Sin resultados para el rol seleccionado.</td>
+                            </tr>
+                            <tr th:each="u : ${usuariosPorRol}">
+                                <td th:text="${u.id}"></td>
+                                <td th:text="${u.nombre + ' ' + u.apellido}"></td>
+                                <td th:text="${u.email}"></td>
+                                <td>
+                                    <span th:if="${u.activo}" class="badge bg-success">Sí</span>
+                                    <span th:unless="${u.activo}" class="badge bg-secondary">No</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Usuarios creados en rango de fechas</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/usuarios/consultas}" method="get" class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">Desde</label>
+                            <input type="date" class="form-control" name="desde" th:value="${filtroDesde}"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hasta</label>
+                            <input type="date" class="form-control" name="hasta" th:value="${filtroHasta}"/>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button type="submit" class="btn btn-info text-white">Consultar</button>
+                            <a th:href="@{/usuarios/consultas}" class="btn btn-outline-secondary">Limpiar</a>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Fecha creación</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(usuariosPorFecha)}">
+                                <td colspan="4" class="text-muted text-center">Sin resultados para el rango indicado.</td>
+                            </tr>
+                            <tr th:each="u : ${usuariosPorFecha}">
+                                <td th:text="${u.id}"></td>
+                                <td th:text="${u.nombre + ' ' + u.apellido}"></td>
+                                <td th:text="${u.email}"></td>
+                                <td th:text="${#temporals.format(u.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Búsqueda por coincidencia parcial</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/usuarios/consultas}" method="get" class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">Correo, nombre o apellido</label>
+                            <input type="text" class="form-control" name="termino" placeholder="Ej: ana / gmail.com"
+                                   th:value="${filtroTermino}"/>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button type="submit" class="btn btn-secondary">Consultar</button>
+                            <a th:href="@{/usuarios/consultas}" class="btn btn-outline-secondary">Limpiar</a>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(usuariosPorTermino)}">
+                                <td colspan="4" class="text-muted text-center">Introduce un término para ver resultados.</td>
+                            </tr>
+                            <tr th:each="u : ${usuariosPorTermino}">
+                                <td th:text="${u.id}"></td>
+                                <td th:text="${u.nombre + ' ' + u.apellido}"></td>
+                                <td th:text="${u.email}"></td>
+                                <td><span class="badge bg-primary" th:text="${u.rol.nombre}"></span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+<th:block th:replace="~{general/fragmentos :: scripts}"></th:block>
+</body>
+</html>
